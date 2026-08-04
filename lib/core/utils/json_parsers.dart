@@ -1,10 +1,7 @@
 class JsonParsers {
   JsonParsers._();
 
-  static String requiredString(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  static String requiredString(Map<String, dynamic> json, String key) {
     final value = json[key];
 
     if (value == null) {
@@ -19,10 +16,7 @@ class JsonParsers {
     return text;
   }
 
-  static String? optionalString(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  static String? optionalString(Map<String, dynamic> json, String key) {
     final value = json[key];
     if (value == null) return null;
 
@@ -30,10 +24,7 @@ class JsonParsers {
     return text.isEmpty ? null : text;
   }
 
-  static int requiredInt(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  static int requiredInt(Map<String, dynamic> json, String key) {
     final value = json[key];
 
     if (value is int) return value;
@@ -47,10 +38,7 @@ class JsonParsers {
     return parsed;
   }
 
-  static double requiredDouble(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  static double requiredDouble(Map<String, dynamic> json, String key) {
     final value = json[key];
 
     if (value is num) return value.toDouble();
@@ -63,10 +51,7 @@ class JsonParsers {
     return parsed;
   }
 
-  static bool requiredBool(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  static bool requiredBool(Map<String, dynamic> json, String key) {
     final value = json[key];
 
     if (value is bool) return value;
@@ -86,10 +71,7 @@ class JsonParsers {
     }
   }
 
-  static DateTime requiredDateTime(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  static DateTime requiredDateTime(Map<String, dynamic> json, String key) {
     final value = json[key];
 
     if (value is DateTime) return value;
@@ -104,10 +86,7 @@ class JsonParsers {
     return parsed;
   }
 
-  static DateTime? optionalDateTime(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  static DateTime? optionalDateTime(Map<String, dynamic> json, String key) {
     final value = json[key];
     if (value == null || value.toString().trim().isEmpty) return null;
 

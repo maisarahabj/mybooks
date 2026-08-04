@@ -21,9 +21,7 @@ class AppNotificationModel {
   final bool isRead;
   final DateTime createdAt;
 
-  AppNotificationModel copyWith({
-    bool? isRead,
-  }) {
+  AppNotificationModel copyWith({bool? isRead}) {
     return AppNotificationModel(
       notificationId: notificationId,
       userId: userId,
@@ -38,16 +36,10 @@ class AppNotificationModel {
 
   factory AppNotificationModel.fromJson(Map<String, dynamic> json) {
     return AppNotificationModel(
-      notificationId: JsonParsers.requiredString(
-        json,
-        'notification_id',
-      ),
+      notificationId: JsonParsers.requiredString(json, 'notification_id'),
       userId: JsonParsers.requiredString(json, 'user_id'),
       loanId: JsonParsers.optionalString(json, 'loan_id'),
-      notificationType: JsonParsers.requiredString(
-        json,
-        'notification_type',
-      ),
+      notificationType: JsonParsers.requiredString(json, 'notification_type'),
       title: JsonParsers.requiredString(json, 'title'),
       message: JsonParsers.requiredString(json, 'message'),
       isRead: JsonParsers.requiredBool(json, 'is_read'),

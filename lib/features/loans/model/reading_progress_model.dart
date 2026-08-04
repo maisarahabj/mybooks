@@ -21,10 +21,7 @@ class ReadingProgressModel {
   bool get isCompleted => progressPercentage >= 100;
 
   factory ReadingProgressModel.fromJson(Map<String, dynamic> json) {
-    final percentage = JsonParsers.requiredDouble(
-      json,
-      'progress_percentage',
-    );
+    final percentage = JsonParsers.requiredDouble(json, 'progress_percentage');
 
     if (percentage < 0 || percentage > 100) {
       throw const FormatException(

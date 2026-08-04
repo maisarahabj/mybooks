@@ -42,15 +42,9 @@ class InventorySummaryModel {
       title: JsonParsers.requiredString(json, 'title'),
       category: JsonParsers.requiredString(json, 'category'),
       totalCopies: JsonParsers.requiredInt(json, 'total_copies'),
-      availableCopies: JsonParsers.requiredInt(
-        json,
-        'available_copies',
-      ),
+      availableCopies: JsonParsers.requiredInt(json, 'available_copies'),
       onLoanCopies: JsonParsers.requiredInt(json, 'on_loan_copies'),
-      maintenanceCopies: JsonParsers.requiredInt(
-        json,
-        'maintenance_copies',
-      ),
+      maintenanceCopies: JsonParsers.requiredInt(json, 'maintenance_copies'),
       damagedCopies: JsonParsers.requiredInt(json, 'damaged_copies'),
       lostCopies: JsonParsers.requiredInt(json, 'lost_copies'),
     );

@@ -6,10 +6,7 @@ class LoanType {
   static const String physical = 'physical';
   static const String digital = 'digital';
 
-  static const Set<String> supportedValues = {
-    physical,
-    digital,
-  };
+  static const Set<String> supportedValues = {physical, digital};
 }
 
 class LoanStatus {
@@ -19,11 +16,7 @@ class LoanStatus {
   static const String overdue = 'overdue';
   static const String returned = 'returned';
 
-  static const Set<String> supportedValues = {
-    active,
-    overdue,
-    returned,
-  };
+  static const Set<String> supportedValues = {active, overdue, returned};
 }
 
 class LoanModel {
@@ -42,10 +35,7 @@ class LoanModel {
          (physicalCopyId == null) != (digitalResourceId == null),
          'A loan must reference exactly one resource.',
        ),
-       assert(
-         renewalCount >= 0,
-         'renewalCount cannot be negative.',
-       );
+       assert(renewalCount >= 0, 'renewalCount cannot be negative.');
 
   final String loanId;
   final String userId;
@@ -67,10 +57,7 @@ class LoanModel {
   String get resourceId => physicalCopyId ?? digitalResourceId!;
 
   factory LoanModel.fromJson(Map<String, dynamic> json) {
-    final physicalCopyId = JsonParsers.optionalString(
-      json,
-      'physical_copy_id',
-    );
+    final physicalCopyId = JsonParsers.optionalString(json, 'physical_copy_id');
     final digitalResourceId = JsonParsers.optionalString(
       json,
       'digital_resource_id',
@@ -107,9 +94,7 @@ class LoanModel {
     }
 
     if (renewalCount < 0) {
-      throw const FormatException(
-        'renewal_count cannot be negative.',
-      );
+      throw const FormatException('renewal_count cannot be negative.');
     }
 
     return LoanModel(

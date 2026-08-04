@@ -29,9 +29,7 @@ class DigitalResourceModel {
     final licenceLimit = JsonParsers.requiredInt(json, 'licence_limit');
 
     if (licenceLimit <= 0) {
-      throw const FormatException(
-        'licence_limit must be greater than zero.',
-      );
+      throw const FormatException('licence_limit must be greater than zero.');
     }
 
     return DigitalResourceModel(
@@ -44,10 +42,7 @@ class DigitalResourceModel {
       fileFormat: JsonParsers.requiredString(json, 'file_format'),
       resourcePath: JsonParsers.requiredString(json, 'resource_path'),
       licenceLimit: licenceLimit,
-      resourceStatus: JsonParsers.requiredString(
-        json,
-        'resource_status',
-      ),
+      resourceStatus: JsonParsers.requiredString(json, 'resource_status'),
     );
   }
 

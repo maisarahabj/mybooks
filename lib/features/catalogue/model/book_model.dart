@@ -14,7 +14,7 @@ class BookModel {
     required this.languageCode,
     required this.description,
     required this.averageRating,
-    required this.coverImagePath,
+    this.coverImagePath,
   }) : assert(
          averageRating >= 0 && averageRating <= 5,
          'averageRating must be between 0 and 5.',
@@ -32,7 +32,12 @@ class BookModel {
   final String languageCode;
   final String description;
   final double averageRating;
-  final String coverImagePath;
+
+  /// Nullable because some books may not have a downloaded cover.
+  ///
+  /// When null, empty, or pointing to a missing asset, the interface
+  /// displays a dynamically generated title-based placeholder.
+  final String? coverImagePath;
 
   List<String> get authors => author
       .split(';')
@@ -41,15 +46,13 @@ class BookModel {
       .toList(growable: false);
 
   factory BookModel.fromJson(Map<String, dynamic> json) {
-    final averageRating = JsonParsers.requiredDouble(
+    final double averageRating = JsonParsers.requiredDouble(
       json,
       'average_rating',
     );
 
     if (averageRating < 0 || averageRating > 5) {
-      throw const FormatException(
-        'average_rating must be between 0 and 5.',
-      );
+      throw const FormatException('average_rating must be between 0 and 5.');
     }
 
     return BookModel(
@@ -60,18 +63,12 @@ class BookModel {
       category: JsonParsers.requiredString(json, 'category'),
       isbn: JsonParsers.requiredString(json, 'isbn'),
       publisher: JsonParsers.requiredString(json, 'publisher'),
-      publicationDate: JsonParsers.requiredDateTime(
-        json,
-        'publication_date',
-      ),
+      publicationDate: JsonParsers.requiredDateTime(json, 'publication_date'),
       bindingType: JsonParsers.requiredString(json, 'binding_type'),
       languageCode: JsonParsers.requiredString(json, 'language_code'),
       description: JsonParsers.requiredString(json, 'description'),
       averageRating: averageRating,
-      coverImagePath: JsonParsers.requiredString(
-        json,
-        'cover_image_path',
-      ),
+      coverImagePath: _parseOptionalString(json['cover_image_path']),
     );
   }
 
@@ -91,5 +88,19 @@ class BookModel {
       'average_rating': averageRating,
       'cover_image_path': coverImagePath,
     };
+  }
+
+  static String? _parseOptionalString(dynamic value) {
+    if (value == null) {
+      return null;
+    }
+
+    final String parsedValue = value.toString().trim();
+
+    if (parsedValue.isEmpty) {
+      return null;
+    }
+
+    return parsedValue;
   }
 }

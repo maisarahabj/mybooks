@@ -46,18 +46,12 @@ class PhysicalCopyModel {
     }
 
     return PhysicalCopyModel(
-      physicalCopyId: JsonParsers.requiredString(
-        json,
-        'physical_copy_id',
-      ),
+      physicalCopyId: JsonParsers.requiredString(json, 'physical_copy_id'),
       bookId: JsonParsers.requiredString(json, 'book_id'),
       shelfId: JsonParsers.requiredString(json, 'shelf_id'),
       qrCode: JsonParsers.requiredString(json, 'qr_code'),
       copyStatus: copyStatus,
-      acquiredDate: JsonParsers.requiredDateTime(
-        json,
-        'acquired_date',
-      ),
+      acquiredDate: JsonParsers.requiredDateTime(json, 'acquired_date'),
     );
   }
 

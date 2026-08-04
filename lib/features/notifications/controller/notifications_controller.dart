@@ -17,8 +17,7 @@ class NotificationsController extends ChangeNotifier {
 
   void markAsRead(String notificationId) {
     final index = _notifications.indexWhere(
-      (notification) =>
-          notification.notificationId == notificationId,
+      (notification) => notification.notificationId == notificationId,
     );
 
     if (index == -1 || _notifications[index].isRead) return;

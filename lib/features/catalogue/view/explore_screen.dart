@@ -5,9 +5,21 @@ class ExploreScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Explore')),
-      body: const Center(child: Text('Explore screen placeholder')),
+    return const Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Text(
+            'Explore page goes here.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'Raleway',
+              fontSize: 28,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF575B54),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
