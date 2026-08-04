@@ -1,3 +1,5 @@
+import '../../../core/utils/json_parsers.dart';
+
 class AppNotificationModel {
   const AppNotificationModel({
     required this.notificationId,
@@ -19,27 +21,50 @@ class AppNotificationModel {
   final bool isRead;
   final DateTime createdAt;
 
-  factory AppNotificationModel.fromJson(Map<String, dynamic> json) {
+  AppNotificationModel copyWith({
+    bool? isRead,
+  }) {
     return AppNotificationModel(
-      notificationId: json['notification_id'].toString(),
-      userId: json['user_id'].toString(),
-      loanId: json['loan_id']?.toString(),
-      notificationType: json['notification_type'].toString(),
-      title: json['title'].toString(),
-      message: json['message'].toString(),
-      isRead: json['is_read'] == true || json['is_read'] == 1,
-      createdAt: DateTime.parse(json['created_at'].toString()),
+      notificationId: notificationId,
+      userId: userId,
+      loanId: loanId,
+      notificationType: notificationType,
+      title: title,
+      message: message,
+      isRead: isRead ?? this.isRead,
+      createdAt: createdAt,
     );
   }
 
-  Map<String, dynamic> toJson() => {
-    'notification_id': notificationId,
-    'user_id': userId,
-    'loan_id': loanId,
-    'notification_type': notificationType,
-    'title': title,
-    'message': message,
-    'is_read': isRead,
-    'created_at': createdAt.toIso8601String(),
-  };
+  factory AppNotificationModel.fromJson(Map<String, dynamic> json) {
+    return AppNotificationModel(
+      notificationId: JsonParsers.requiredString(
+        json,
+        'notification_id',
+      ),
+      userId: JsonParsers.requiredString(json, 'user_id'),
+      loanId: JsonParsers.optionalString(json, 'loan_id'),
+      notificationType: JsonParsers.requiredString(
+        json,
+        'notification_type',
+      ),
+      title: JsonParsers.requiredString(json, 'title'),
+      message: JsonParsers.requiredString(json, 'message'),
+      isRead: JsonParsers.requiredBool(json, 'is_read'),
+      createdAt: JsonParsers.requiredDateTime(json, 'created_at'),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'notification_id': notificationId,
+      'user_id': userId,
+      'loan_id': loanId,
+      'notification_type': notificationType,
+      'title': title,
+      'message': message,
+      'is_read': isRead,
+      'created_at': createdAt.toIso8601String(),
+    };
+  }
 }

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'core/routing/app_router.dart';
+import 'core/routing/app_routes.dart';
+import 'core/theme/app_theme.dart';
+
 class MyBooksApp extends StatelessWidget {
   const MyBooksApp({super.key});
 
@@ -8,9 +12,9 @@ class MyBooksApp extends StatelessWidget {
     return MaterialApp(
       title: 'MyBooks',
       debugShowCheckedModeBanner: false,
-      home: const Scaffold(
-        body: SafeArea(child: Center(child: Text('MyBooks project is ready'))),
-      ),
+      theme: AppTheme.lightTheme,
+      initialRoute: AppRoutes.login,
+      onGenerateRoute: AppRouter.onGenerateRoute,
     );
   }
 }
