@@ -1,31 +1,24 @@
 import '../../../core/utils/json_parsers.dart';
+import '../../catalogue/model/book_model.dart';
 
 class SavedBookModel {
   const SavedBookModel({
     required this.userId,
-    required this.bookId,
     required this.savedAt,
+    required this.book,
   });
 
   final String userId;
-  final String bookId;
   final DateTime savedAt;
+  final BookModel book;
 
-  String get compositeKey => '$userId:$bookId';
+  String get bookId => book.bookId;
 
   factory SavedBookModel.fromJson(Map<String, dynamic> json) {
     return SavedBookModel(
       userId: JsonParsers.requiredString(json, 'user_id'),
-      bookId: JsonParsers.requiredString(json, 'book_id'),
       savedAt: JsonParsers.requiredDateTime(json, 'saved_at'),
+      book: BookModel.fromJson(json),
     );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'user_id': userId,
-      'book_id': bookId,
-      'saved_at': savedAt.toIso8601String(),
-    };
   }
 }

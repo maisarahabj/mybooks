@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/utils/validators.dart';
+import '../../../core/session/user_session.dart';
 import '../controller/auth_controller.dart';
 import '../widgets/auth_brand_header.dart';
 import '../widgets/auth_glass_panel.dart';
@@ -56,10 +57,15 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
 
     if (success) {
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        AppRoutes.explore,
-        (route) => false,
-      );
+      final user = _authController.currentUser;
+
+      if (user != null) {
+        UserSession.instance.setUser(user);
+      }
+
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(AppRoutes.explore, (route) => false);
       return;
     }
 
@@ -72,10 +78,7 @@ class _LoginScreenState extends State<LoginScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-        ),
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
       );
   }
 
@@ -95,8 +98,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
               return LayoutBuilder(
                 builder: (context, constraints) {
-                  final panelHeight =
-                      (constraints.maxHeight * 0.51).clamp(365.0, 430.0);
+                  final panelHeight = (constraints.maxHeight * 0.51).clamp(
+                    365.0,
+                    430.0,
+                  );
 
                   return Stack(
                     fit: StackFit.expand,
@@ -165,8 +170,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                           minimumSize: Size.zero,
                                           tapTargetSize:
                                               MaterialTapTargetSize.shrinkWrap,
-                                          foregroundColor:
-                                              const Color(0xFF3B0071),
+                                          foregroundColor: const Color(
+                                            0xFF3B0071,
+                                          ),
                                         ),
                                         child: const Text(
                                           'Forgot password?',
@@ -192,22 +198,24 @@ class _LoginScreenState extends State<LoginScreen> {
                                         onPressed: _authController.isLoading
                                             ? null
                                             : () {
-                                                Navigator.of(context).pushNamed(
-                                                  AppRoutes.signUp,
-                                                );
+                                                Navigator.of(
+                                                  context,
+                                                ).pushNamed(AppRoutes.signUp);
                                               },
                                         style: OutlinedButton.styleFrom(
                                           backgroundColor: Colors.white
                                               .withValues(alpha: 0.92),
-                                          foregroundColor:
-                                              const Color(0xFF1C370A),
+                                          foregroundColor: const Color(
+                                            0xFF1C370A,
+                                          ),
                                           side: const BorderSide(
                                             color: Color(0xFF6D736B),
                                             width: 1.35,
                                           ),
                                           shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(28),
+                                            borderRadius: BorderRadius.circular(
+                                              28,
+                                            ),
                                           ),
                                         ),
                                         child: const Text(

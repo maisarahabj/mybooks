@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_assets.dart';
 
 class AuthBrandHeader extends StatelessWidget {
-  const AuthBrandHeader({
-    this.compact = false,
-    super.key,
-  });
+  const AuthBrandHeader({this.compact = false, super.key});
 
   final bool compact;
 
@@ -31,10 +28,7 @@ class AuthBrandHeader extends StatelessWidget {
         SizedBox(
           width: logoSize,
           height: logoSize,
-          child: Image.asset(
-            AppAssets.myBooksBookLogo,
-            fit: BoxFit.contain,
-          ),
+          child: Image.asset(AppAssets.myBooksBookLogo, fit: BoxFit.contain),
         ),
         const SizedBox(width: 2),
         Flexible(

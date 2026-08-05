@@ -15,15 +15,9 @@ class ApiException implements Exception {
 }
 
 /// Shared HTTP gateway used by Flutter to communicate with the REST API.
-///
-/// The URL is selected automatically for the common simulator environments:
-/// - Android emulator: 10.0.2.2
-/// - iOS simulator/macOS: 127.0.0.1
-///
-/// For a physical phone, replace [baseUrl] with the Mac's local network IP.
 class ApiClient {
   ApiClient._({http.Client? httpClient})
-      : _httpClient = httpClient ?? http.Client();
+    : _httpClient = httpClient ?? http.Client();
 
   static final ApiClient instance = ApiClient._();
 
@@ -54,12 +48,18 @@ class ApiClient {
     return _sendJson(method: 'POST', endpoint: endpoint, body: body);
   }
 
+  Future<Map<String, dynamic>> deleteJson(String endpoint) {
+    return _sendJson(method: 'DELETE', endpoint: endpoint);
+  }
+
   Future<Map<String, dynamic>> _sendJson({
     required String method,
     required String endpoint,
     Map<String, dynamic>? body,
   }) async {
-    final normalisedEndpoint = endpoint.startsWith('/') ? endpoint : '/$endpoint';
+    final normalisedEndpoint = endpoint.startsWith('/')
+        ? endpoint
+        : '/$endpoint';
     final uri = Uri.parse('$baseUrl$normalisedEndpoint');
 
     try {
@@ -78,6 +78,11 @@ class ApiClient {
                 headers: _headers,
                 body: jsonEncode(body ?? const <String, dynamic>{}),
               )
+              .timeout(const Duration(seconds: 12));
+          break;
+        case 'DELETE':
+          response = await _httpClient
+              .delete(uri, headers: _headers)
               .timeout(const Duration(seconds: 12));
           break;
         default:
@@ -130,7 +135,7 @@ class ApiClient {
   }
 
   Map<String, String> get _headers => const <String, String>{
-        'Accept': 'application/json',
-        'Content-Type': 'application/json; charset=UTF-8',
-      };
+    'Accept': 'application/json',
+    'Content-Type': 'application/json; charset=UTF-8',
+  };
 }

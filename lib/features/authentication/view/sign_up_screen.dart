@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/routing/app_routes.dart';
+import '../../../core/session/user_session.dart';
 import '../../../core/utils/validators.dart';
 import '../controller/auth_controller.dart';
 import '../widgets/auth_brand_header.dart';
@@ -80,6 +81,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
     if (!mounted) return;
 
     if (success) {
+      final user = _authController.currentUser;
+
+      if (user != null) {
+        UserSession.instance.setUser(user);
+      }
+
       Navigator.of(
         context,
       ).pushNamedAndRemoveUntil(AppRoutes.explore, (route) => false);

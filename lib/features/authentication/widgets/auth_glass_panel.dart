@@ -17,9 +17,7 @@ class AuthGlassPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(borderRadius),
-      ),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(borderRadius)),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 13, sigmaY: 13),
         child: Container(

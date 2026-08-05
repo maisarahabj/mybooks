@@ -20,10 +20,7 @@ class GradientAuthButton extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
-          colors: <Color>[
-            Color(0xFF444D3E),
-            Color(0xFFFFA310),
-          ],
+          colors: <Color>[Color(0xFF444D3E), Color(0xFFFFA310)],
         ),
         boxShadow: <BoxShadow>[
           BoxShadow(

@@ -5,6 +5,9 @@ import express from 'express';
 
 import { pool } from './config/database.js';
 import authRoutes from './routes/auth_routes.js';
+import bookRoutes from './routes/book_routes.js';
+import exploreRoutes from './routes/explore_routes.js';
+import userRoutes from './routes/user_routes.js';
 
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
@@ -29,9 +32,14 @@ app.get('/api/health', async (_req, res, next) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/explore', exploreRoutes);
+app.use('/api/books', bookRoutes);
+app.use('/api/users', userRoutes);
 
 app.use((req, res) => {
-  res.status(404).json({ message: `Route not found: ${req.method} ${req.path}` });
+  res.status(404).json({
+    message: `Route not found: ${req.method} ${req.path}`,
+  });
 });
 
 app.use((error, _req, res, _next) => {
