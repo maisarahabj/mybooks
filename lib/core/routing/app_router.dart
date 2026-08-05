@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../features/authentication/view/login_screen.dart';
 import '../../features/authentication/view/sign_up_screen.dart';
+import '../../features/catalogue/model/book_details_model.dart';
 import '../../features/catalogue/model/book_model.dart';
 import '../../features/catalogue/view/book_details_screen.dart';
 import '../../features/catalogue/view/explore_screen.dart';
@@ -36,7 +37,7 @@ class AppRouter {
         );
 
       case AppRoutes.qrScanner:
-        return _buildRoute(screen: const QrScannerScreen(), settings: settings);
+        return _buildQrScannerRoute(settings);
 
       case AppRoutes.myLibrary:
         return _buildRoute(screen: const MyLibraryScreen(), settings: settings);
@@ -69,6 +70,31 @@ class AppRouter {
 
     return _buildRoute(
       screen: BookDetailsScreen(book: arguments),
+      settings: settings,
+    );
+  }
+
+  static Route<dynamic> _buildQrScannerRoute(RouteSettings settings) {
+    final Object? arguments = settings.arguments;
+
+    if (arguments == null) {
+      return _buildRoute(
+        screen: const QrScannerScreen(),
+        settings: settings,
+      );
+    }
+
+    if (arguments is! BookDetailsModel) {
+      return _buildRoute(
+        screen: const _RouteErrorScreen(
+          message: 'The QR scanner received invalid book information.',
+        ),
+        settings: settings,
+      );
+    }
+
+    return _buildRoute(
+      screen: QrScannerScreen(details: arguments),
       settings: settings,
     );
   }

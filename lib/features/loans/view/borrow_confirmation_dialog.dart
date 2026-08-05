@@ -8,12 +8,16 @@ class BorrowConfirmationDialog extends StatelessWidget {
     required this.details,
     required this.borrowedDate,
     required this.dueDate,
+    this.title = 'Confirm borrowing',
+    this.primaryButtonLabel = 'Confirm',
     super.key,
   });
 
   final BookDetailsModel details;
   final DateTime borrowedDate;
   final DateTime dueDate;
+  final String title;
+  final String primaryButtonLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -39,9 +43,10 @@ class BorrowConfirmationDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Text(
-              'Confirm borrowing',
-              style: TextStyle(
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
                 fontFamily: 'Raleway',
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
@@ -165,10 +170,12 @@ class BorrowConfirmationDialog extends StatelessWidget {
                         borderRadius: BorderRadius.circular(22),
                       ),
                     ),
-                    child: const Text(
-                      'Confirm',
-                      style: TextStyle(
+                    child: Text(
+                      primaryButtonLabel,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
                         fontFamily: 'Raleway',
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

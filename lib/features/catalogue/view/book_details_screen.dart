@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/session/user_session.dart';
 import '../../../shared/widgets/app_bottom_navigation_bar.dart';
-import '../../loans/view/already_borrowed_dialog.dart';
 import '../../loans/view/borrow_confirmation_dialog.dart';
 import '../controller/book_details_controller.dart';
 import '../model/book_model.dart';
@@ -144,35 +143,10 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     _searchFocusNode.unfocus();
 
     final details = _controller.details;
-    final activeLoan = details.activeLoan;
-
-    if (activeLoan != null) {
-      final bool? openLibrary = await showDialog<bool>(
-        context: context,
-        barrierDismissible: true,
-        barrierColor: Colors.black.withValues(alpha: 0.58),
-        builder: (_) {
-          return AlreadyBorrowedDialog(details: details, loan: activeLoan);
-        },
-      );
-
-      if (openLibrary == true && mounted) {
-        Navigator.of(
-          context,
-        ).pushNamedAndRemoveUntil(AppRoutes.myLibrary, (route) => false);
-      }
-      return;
-    }
-
-    await _showBorrowConfirmation();
-  }
-
-  Future<void> _showBorrowConfirmation() async {
-    final details = _controller.details;
     final DateTime borrowedDate = DateTime.now();
     final DateTime dueDate = borrowedDate.add(const Duration(days: 14));
 
-    final bool? confirmed = await showDialog<bool>(
+    final bool? startSelfCheckout = await showDialog<bool>(
       context: context,
       barrierDismissible: true,
       barrierColor: Colors.black.withValues(alpha: 0.58),
@@ -181,25 +155,37 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
           details: details,
           borrowedDate: borrowedDate,
           dueDate: dueDate,
+          title: 'Borrow this book?',
+          primaryButtonLabel: 'Self Checkout',
         );
       },
     );
 
-    if (confirmed == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Borrowing confirmed. The due date is ${_formatDate(dueDate)}.',
-          ),
-        ),
-      );
+    if (startSelfCheckout != true || !mounted) {
+      return;
     }
-  }
 
-  String _formatDate(DateTime date) {
-    final String day = date.day.toString().padLeft(2, '0');
-    final String month = date.month.toString().padLeft(2, '0');
-    return '$day/$month/${date.year}';
+    final Object? result = await Navigator.of(context).pushNamed(
+      AppRoutes.qrScanner,
+      arguments: details,
+    );
+
+    if (result == true) {
+      await _controller.loadDetails();
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Book borrowed successfully. The physical copy is now on loan.',
+            ),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    }
   }
 
   Future<void> _goBack() async {
