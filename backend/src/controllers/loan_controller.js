@@ -141,6 +141,93 @@ export async function preparePhysicalLoan(req, res, next) {
 }
 
 /**
+ * Simulates scanning one exact physical-copy QR code.
+ *
+ * This endpoint is used when the QR scanner is opened directly from the
+ * bottom navigation, where there is no preselected Book Details record.
+ */
+export async function scanPhysicalCopy(req, res, next) {
+  try {
+    const userId = readText(req.body?.user_id);
+    const qrCode = readText(req.body?.qr_code);
+
+    if (!userId || !qrCode) {
+      return res.status(400).json({
+        message: 'user_id and qr_code are required.',
+      });
+    }
+
+    const [userRows] = await pool.execute(
+      `SELECT user_id
+       FROM APP_USER
+       WHERE user_id = ?
+         AND account_status = 'active'
+       LIMIT 1`,
+      [userId],
+    );
+
+    if (userRows.length === 0) {
+      return res.status(404).json({
+        message: 'The signed-in user was not found or is not active.',
+      });
+    }
+
+    const [copyRows] = await pool.execute(
+      `SELECT
+          physical_copy_id,
+          book_id,
+          shelf_id,
+          qr_code,
+          copy_status,
+          acquired_date
+       FROM PHYSICAL_COPY
+       WHERE qr_code = ?
+       LIMIT 1`,
+      [qrCode],
+    );
+
+    if (copyRows.length === 0) {
+      return res.status(404).json({
+        message: 'The scanned QR code does not match a physical copy.',
+      });
+    }
+
+    const copy = copyRows[0];
+    const existingLoan = await findExistingLoan(
+      pool,
+      userId,
+      copy.book_id,
+    );
+
+    if (existingLoan != null) {
+      return res.status(200).json({
+        status: 'already_borrowed',
+        book_id: copy.book_id,
+        physical_copy: copy,
+        active_loan: existingLoan,
+      });
+    }
+
+    if (copy.copy_status !== 'available') {
+      return res.status(409).json({
+        message: 'This physical copy is not currently available.',
+        code: 'COPY_NOT_AVAILABLE',
+        book_id: copy.book_id,
+        physical_copy: copy,
+      });
+    }
+
+    return res.status(200).json({
+      status: 'ready',
+      book_id: copy.book_id,
+      physical_copy: copy,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+/**
  * Creates the physical loan and marks the exact physical copy as on_loan.
  * Both writes occur in one transaction so they cannot become inconsistent.
  */

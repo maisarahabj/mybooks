@@ -126,5 +126,8 @@ class AppAssets {
   static const String navMyLibrary =
       '$_icons/bottom_navigation/mylibrary_icon.svg';
 
+  static const String navMyLibraryFull =
+      '$_icons/bottom_navigation/mylibrary_icon_full.svg';
+
   static const String navProfile = '$_icons/bottom_navigation/profile_icon.svg';
 }

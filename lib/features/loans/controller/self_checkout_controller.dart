@@ -13,15 +13,22 @@ enum SelfCheckoutScanOutcome {
 
 class SelfCheckoutController extends ChangeNotifier {
   SelfCheckoutController({
-    required this.details,
+    BookDetailsModel? details,
     required this.userId,
     ApiClient? apiClient,
-  }) : _apiClient = apiClient ?? ApiClient.instance;
+  }) : _details = details,
+       _apiClient = apiClient ?? ApiClient.instance;
 
-  final BookDetailsModel details;
+  /// Dummy QR used only when the scanner is opened directly from the
+  /// bottom-navigation QR button.
+  ///
+  /// In a production build, a camera plugin would supply this value.
+  static const String navigationDummyQrCode = 'MYBOOKS:CP042-01';
+
   final String? userId;
   final ApiClient _apiClient;
 
+  BookDetailsModel? _details;
   PhysicalCopyModel? _scannedCopy;
   LoanModel? _existingLoan;
   LoanModel? _createdLoan;
@@ -30,6 +37,7 @@ class SelfCheckoutController extends ChangeNotifier {
   bool _isConfirming = false;
   String? _errorMessage;
 
+  BookDetailsModel? get details => _details;
   PhysicalCopyModel? get scannedCopy => _scannedCopy;
   LoanModel? get existingLoan => _existingLoan;
   LoanModel? get createdLoan => _createdLoan;
@@ -37,8 +45,16 @@ class SelfCheckoutController extends ChangeNotifier {
   bool get isConfirming => _isConfirming;
   String? get errorMessage => _errorMessage;
 
+  bool get wasOpenedWithBook => _details != null;
+
+  String get displayedIsbn =>
+      _details?.book.isbn ?? 'Tap the flashlight to identify the book';
+
   String get displayedQrCode =>
-      _scannedCopy?.qrCode ?? 'Tap the flashlight to simulate a scan';
+      _scannedCopy?.qrCode ??
+      (wasOpenedWithBook
+          ? 'Tap the flashlight to simulate a scan'
+          : navigationDummyQrCode);
 
   Future<SelfCheckoutScanOutcome> simulateScan() async {
     final String? currentUserId = userId;
@@ -56,50 +72,15 @@ class SelfCheckoutController extends ChangeNotifier {
     _isScanning = true;
     _errorMessage = null;
     _existingLoan = null;
+    _createdLoan = null;
     notifyListeners();
 
     try {
-      final Map<String, dynamic> json = await _apiClient.postJson(
-        '/loans/physical/prepare',
-        body: <String, dynamic>{
-          'user_id': currentUserId,
-          'book_id': details.book.bookId,
-        },
-      );
-
-      final String status = json['status']?.toString().trim() ?? '';
-
-      if (status == 'already_borrowed') {
-        final Object? rawLoan = json['active_loan'];
-
-        if (rawLoan is! Map) {
-          throw const ApiException(
-            'The API did not return the existing loan details.',
-          );
-        }
-
-        _existingLoan = LoanModel.fromJson(
-          Map<String, dynamic>.from(rawLoan),
-        );
-        _scannedCopy = null;
-        return SelfCheckoutScanOutcome.alreadyBorrowed;
+      if (_details == null) {
+        return await _scanDummyPhysicalCopy(currentUserId);
       }
 
-      if (status != 'ready') {
-        throw const ApiException('The scanner returned an unknown result.');
-      }
-
-      final Object? rawCopy = json['physical_copy'];
-      if (rawCopy is! Map) {
-        throw const ApiException(
-          'The API did not return a physical-copy record.',
-        );
-      }
-
-      _scannedCopy = PhysicalCopyModel.fromJson(
-        Map<String, dynamic>.from(rawCopy),
-      );
-      return SelfCheckoutScanOutcome.ready;
+      return await _prepareSelectedBook(currentUserId);
     } catch (error) {
       _errorMessage = _readableError(error);
       return SelfCheckoutScanOutcome.failed;
@@ -107,6 +88,117 @@ class SelfCheckoutController extends ChangeNotifier {
       _isScanning = false;
       notifyListeners();
     }
+  }
+
+  Future<SelfCheckoutScanOutcome> _prepareSelectedBook(
+    String currentUserId,
+  ) async {
+    final BookDetailsModel currentDetails = _details!;
+
+    final Map<String, dynamic> json = await _apiClient.postJson(
+      '/loans/physical/prepare',
+      body: <String, dynamic>{
+        'user_id': currentUserId,
+        'book_id': currentDetails.book.bookId,
+      },
+    );
+
+    return _readScanResponse(
+      json,
+      currentUserId: currentUserId,
+      loadDetailsFromBookId: false,
+    );
+  }
+
+  Future<SelfCheckoutScanOutcome> _scanDummyPhysicalCopy(
+    String currentUserId,
+  ) async {
+    final Map<String, dynamic> json = await _apiClient.postJson(
+      '/loans/physical/scan',
+      body: <String, dynamic>{
+        'user_id': currentUserId,
+        'qr_code': navigationDummyQrCode,
+      },
+    );
+
+    return _readScanResponse(
+      json,
+      currentUserId: currentUserId,
+      loadDetailsFromBookId: true,
+    );
+  }
+
+  Future<SelfCheckoutScanOutcome> _readScanResponse(
+    Map<String, dynamic> json, {
+    required String currentUserId,
+    required bool loadDetailsFromBookId,
+  }) async {
+    final String status = json['status']?.toString().trim() ?? '';
+
+    final Object? rawCopy = json['physical_copy'];
+    if (rawCopy is Map) {
+      _scannedCopy = PhysicalCopyModel.fromJson(
+        Map<String, dynamic>.from(rawCopy),
+      );
+    }
+
+    if (loadDetailsFromBookId) {
+      final String bookId =
+          _scannedCopy?.bookId ?? json['book_id']?.toString().trim() ?? '';
+
+      if (bookId.isEmpty) {
+        throw const ApiException(
+          'The scanned QR response did not identify a book.',
+        );
+      }
+
+      await _loadBookDetails(
+        bookId: bookId,
+        userId: currentUserId,
+      );
+    }
+
+    if (status == 'already_borrowed') {
+      final Object? rawLoan = json['active_loan'];
+
+      if (rawLoan is! Map) {
+        throw const ApiException(
+          'The API did not return the existing loan details.',
+        );
+      }
+
+      _existingLoan = LoanModel.fromJson(
+        Map<String, dynamic>.from(rawLoan),
+      );
+
+      return SelfCheckoutScanOutcome.alreadyBorrowed;
+    }
+
+    if (status != 'ready') {
+      throw const ApiException('The scanner returned an unknown result.');
+    }
+
+    if (_scannedCopy == null) {
+      throw const ApiException(
+        'The API did not return a physical-copy record.',
+      );
+    }
+
+    return SelfCheckoutScanOutcome.ready;
+  }
+
+  Future<void> _loadBookDetails({
+    required String bookId,
+    required String userId,
+  }) async {
+    final String encodedBookId = Uri.encodeComponent(bookId);
+    final String encodedUserId = Uri.encodeQueryComponent(userId);
+
+    final Map<String, dynamic> json = await _apiClient.getJson(
+      '/books/$encodedBookId/details?userId=$encodedUserId',
+    );
+
+    _details = BookDetailsModel.fromJson(json);
   }
 
   Future<bool> confirmBorrowing() async {

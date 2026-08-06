@@ -20,24 +20,23 @@ class QrScannerScreen extends StatefulWidget {
 }
 
 class _QrScannerScreenState extends State<QrScannerScreen> {
-  SelfCheckoutController? _controller;
+  late final SelfCheckoutController _controller;
+
+  bool get _openedFromBottomNavigation => widget.details == null;
 
   @override
   void initState() {
     super.initState();
 
-    final BookDetailsModel? details = widget.details;
-    if (details != null) {
-      _controller = SelfCheckoutController(
-        details: details,
-        userId: UserSession.instance.currentUser?.userId,
-      );
-    }
+    _controller = SelfCheckoutController(
+      details: widget.details,
+      userId: UserSession.instance.currentUser?.userId,
+    );
   }
 
   @override
   void dispose() {
-    _controller?.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
@@ -47,20 +46,15 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: const Color(0xFF8B8B8B),
-        body: _controller == null
-            ? _buildNoBookState(context)
-            : AnimatedBuilder(
-                animation: _controller!,
-                builder: (context, _) => _buildScanner(context),
-              ),
+        body: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) => _buildScanner(context),
+        ),
       ),
     );
   }
 
   Widget _buildScanner(BuildContext context) {
-    final SelfCheckoutController controller = _controller!;
-    final BookDetailsModel details = controller.details;
-
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
@@ -79,7 +73,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                 right: 14,
                 child: _ScannerIconButton(
                   semanticLabel: 'Close scanner',
-                  onTap: () => Navigator.of(context).pop(false),
+                  onTap: _closeScanner,
                   child: SvgPicture.asset(
                     AppAssets.close,
                     width: 27,
@@ -107,13 +101,14 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                         children: <Widget>[
                           _ScannerDataLabel(
                             label: 'ISBN',
-                            value: details.book.isbn,
+                            value: _controller.displayedIsbn,
+                            compact: _controller.details == null,
                           ),
                           const SizedBox(height: 12),
                           _ScannerDataLabel(
                             label: 'QR',
-                            value: controller.displayedQrCode,
-                            compact: controller.scannedCopy == null,
+                            value: _controller.displayedQrCode,
+                            compact: _controller.scannedCopy == null,
                           ),
                         ],
                       ),
@@ -145,7 +140,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                         ],
                       ),
                     ),
-                    if (controller.errorMessage != null) ...<Widget>[
+                    if (_controller.errorMessage != null) ...<Widget>[
                       const SizedBox(height: 12),
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -157,7 +152,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Text(
-                          controller.errorMessage!,
+                          _controller.errorMessage!,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontFamily: 'Roboto',
@@ -180,14 +175,14 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                     button: true,
                     label: 'Simulate scanning the QR code',
                     child: InkWell(
-                      onTap: controller.isScanning || controller.isConfirming
+                      onTap: _controller.isScanning || _controller.isConfirming
                           ? null
                           : _simulateScan,
                       customBorder: const CircleBorder(),
                       child: SizedBox(
                         width: 92,
                         height: 92,
-                        child: controller.isScanning
+                        child: _controller.isScanning
                             ? const Center(
                                 child: CircularProgressIndicator(
                                   color: Colors.white,
@@ -203,7 +198,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                   ),
                 ),
               ),
-              if (controller.isConfirming)
+              if (_controller.isConfirming)
                 Container(
                   color: Colors.black.withValues(alpha: 0.35),
                   alignment: Alignment.center,
@@ -218,113 +213,27 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
     );
   }
 
-  Widget _buildNoBookState(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: <Widget>[
-        Image.asset(
-          AppAssets.qrScanGardenBackground,
-          fit: BoxFit.cover,
-        ),
-        Container(color: Colors.black.withValues(alpha: 0.48)),
-        SafeArea(
-          child: Stack(
-            children: <Widget>[
-              Positioned(
-                top: 12,
-                right: 14,
-                child: _ScannerIconButton(
-                  semanticLabel: 'Close scanner',
-                  onTap: () => Navigator.of(context).maybePop(),
-                  child: SvgPicture.asset(
-                    AppAssets.close,
-                    width: 27,
-                    height: 27,
-                    colorFilter: const ColorFilter.mode(
-                      Colors.white,
-                      BlendMode.srcIn,
-                    ),
-                  ),
-                ),
-              ),
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 36),
-                  child: Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.94),
-                      borderRadius: BorderRadius.circular(26),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        const Text(
-                          'Select a book first',
-                          style: TextStyle(
-                            fontFamily: 'Raleway',
-                            fontSize: 22,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF65583B),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        const Text(
-                          'Open a book from Explore, tap Borrow, then choose Self Checkout.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'Roboto',
-                            fontSize: 15,
-                            color: Color(0xFF666C62),
-                            height: 1.3,
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        ElevatedButton(
-                          onPressed: () {
-                            Navigator.of(context).pushNamedAndRemoveUntil(
-                              AppRoutes.explore,
-                              (route) => false,
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFFFA500),
-                            foregroundColor: Colors.white,
-                          ),
-                          child: const Text('Go to Explore'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
   Future<void> _simulateScan() async {
-    final SelfCheckoutController controller = _controller!;
-    final SelfCheckoutScanOutcome outcome = await controller.simulateScan();
+    final SelfCheckoutScanOutcome outcome = await _controller.simulateScan();
 
     if (!mounted) return;
+
+    final BookDetailsModel? details = _controller.details;
 
     switch (outcome) {
       case SelfCheckoutScanOutcome.failed:
         return;
 
       case SelfCheckoutScanOutcome.alreadyBorrowed:
-        final existingLoan = controller.existingLoan;
-        if (existingLoan == null) return;
+        final existingLoan = _controller.existingLoan;
+        if (existingLoan == null || details == null) return;
 
         final bool? openLibrary = await showDialog<bool>(
           context: context,
           barrierDismissible: true,
           barrierColor: Colors.black.withValues(alpha: 0.58),
           builder: (_) => AlreadyBorrowedDialog(
-            details: controller.details.copyWith(activeLoan: existingLoan),
+            details: details.copyWith(activeLoan: existingLoan),
             loan: existingLoan,
           ),
         );
@@ -338,15 +247,18 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
         return;
 
       case SelfCheckoutScanOutcome.ready:
-        // Briefly reveal the unique PHYSICAL_COPY.qr_code before the popup.
-        await Future<void>.delayed(const Duration(milliseconds: 650));
+        // Briefly display the ISBN and unique PHYSICAL_COPY.qr_code before
+        // opening the confirmation dialog.
+        await Future<void>.delayed(const Duration(milliseconds: 900));
         if (!mounted) return;
         await _showFinalConfirmation();
     }
   }
 
   Future<void> _showFinalConfirmation() async {
-    final SelfCheckoutController controller = _controller!;
+    final BookDetailsModel? details = _controller.details;
+    if (details == null) return;
+
     final DateTime borrowedDate = DateTime.now();
     final DateTime dueDate = borrowedDate.add(const Duration(days: 14));
 
@@ -355,7 +267,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
       barrierDismissible: true,
       barrierColor: Colors.black.withValues(alpha: 0.58),
       builder: (_) => BorrowConfirmationDialog(
-        details: controller.details,
+        details: details,
         borrowedDate: borrowedDate,
         dueDate: dueDate,
         title: 'Confirm self checkout',
@@ -367,7 +279,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
       return;
     }
 
-    final bool succeeded = await controller.confirmBorrowing();
+    final bool succeeded = await _controller.confirmBorrowing();
     if (!mounted) return;
 
     if (!succeeded) {
@@ -376,7 +288,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
         ..showSnackBar(
           SnackBar(
             content: Text(
-              controller.errorMessage ?? 'The book could not be borrowed.',
+              _controller.errorMessage ?? 'The book could not be borrowed.',
             ),
             behavior: SnackBarBehavior.floating,
           ),
@@ -384,7 +296,27 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
       return;
     }
 
+    if (_openedFromBottomNavigation) {
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        AppRoutes.myLibrary,
+        (route) => false,
+      );
+      return;
+    }
+
     Navigator.of(context).pop(true);
+  }
+
+  void _closeScanner() {
+    if (_openedFromBottomNavigation) {
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        AppRoutes.explore,
+        (route) => false,
+      );
+      return;
+    }
+
+    Navigator.of(context).pop(false);
   }
 }
 

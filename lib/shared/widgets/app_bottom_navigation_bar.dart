@@ -63,8 +63,9 @@ class AppBottomNavigationBar extends StatelessWidget {
                     onTap: () => onTap(1),
                   ),
                   const SizedBox(width: 86),
-                  _FallbackNavigationIconButton(
-                    iconPath: AppAssets.navMyLibrary,
+                  _NavigationIconButton(
+                    inactiveIconPath: AppAssets.navMyLibrary,
+                    activeIconPath: AppAssets.navMyLibraryFull,
                     isActive: currentIndex == 3,
                     semanticLabel: 'My Library',
                     onTap: () => onTap(3),
