@@ -48,9 +48,9 @@ class BookDetailsController extends ChangeNotifier {
 
     try {
       final String encodedBookId = Uri.encodeComponent(_initialBook.bookId);
-      final String endpoint = _userId == null || _userId!.isEmpty
+      final String endpoint = _userId == null || _userId.isEmpty
           ? '/books/$encodedBookId/details'
-          : '/books/$encodedBookId/details?userId=${Uri.encodeQueryComponent(_userId!)}';
+          : '/books/$encodedBookId/details?userId=${Uri.encodeQueryComponent(_userId)}';
 
       final Map<String, dynamic> json = await _apiClient.getJson(endpoint);
       _details = BookDetailsModel.fromJson(json);

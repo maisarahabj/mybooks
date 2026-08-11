@@ -1,3 +1,9 @@
+rayam.malik@student.unimy.edu.my
+Uni123!
+
+cd /Users/maisarahabjalil/MSE/mybooks_app/backend
+npm run dev
+
 # MyBooks Startup Cheatsheet
 
 Use this whenever you reopen the project.
